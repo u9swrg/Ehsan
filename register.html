@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ثبت‌نام - احسان حسنی</title>
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: #eef;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 15px;
+        }
+
+        header {
+            background: #336699;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        nav {
+            background: #ddd;
+            padding: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: #336699;
+            margin: 0 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            color: #336699;
+            border-bottom: 2px solid #336699;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 250px;
+            padding: 5px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            background: #336699;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #225588;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #666;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .success-msg {
+            color: green;
+            margin-top: 8px;
+        }
+        .error-msg {
+            color: red;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>فرم ثبت‌نام</h1>
+        <p>عضو شوید و از اخبار مطلع گردید</p>
+    </header>
+    <nav>
+        <a href="index.html">خانه</a>
+        <a href="goals.html">اهداف</a>
+        <a href="gallery.html">گالری</a>
+        <a href="register.html">ثبت‌نام</a>
+    </nav>
+
+    <h2>اطلاعات خود را وارد کنید</h2>
+    <form id="registerForm">
+        <div class="form-group">
+            <label>نام کامل:</label>
+            <input type="text" id="fullname" required>
+        </div>
+        <div class="form-group">
+            <label>ایمیل:</label>
+            <input type="text" id="email" required>
+        </div>
+        <div class="form-group">
+            <label>پیام (اختیاری):</label>
+            <textarea id="message" rows="2"></textarea>
+        </div>
+        <button type="submit">ثبت‌نام</button>
+        <div id="formMessage"></div>
+    </form>
+
+    <h2>کاربران ثبت‌نام شده</h2>
+    <div id="usersList"></div>
+
+    <footer>© 2025 احسان حسنی - اطلاعات در مرورگر شما ذخیره می‌شود (localStorage)</footer>
+</div>
+
+<script>
+    function showUsers() {
+        let users = localStorage.getItem("siteUsers");
+        let listDiv = document.getElementById("usersList");
+        if (!users || (users = JSON.parse(users)).length === 0) {
+            listDiv.innerHTML = "<p>هنوز کاربری ثبت‌نام نکرده است.</p>";
+            return;
+        }
+        let html = "<ul>";
+        for (let i = 0; i < users.length; i++) {
+            html += "<li><strong>" + users[i].fullname + "</strong> - " + users[i].email + "</li>";
+        }
+        html += "</ul>";
+        listDiv.innerHTML = html;
+    }
+
+    document.getElementById("registerForm").onsubmit = function(e) {
+        e.preventDefault();
+        let fullname = document.getElementById("fullname").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let message = document.getElementById("message").value.trim();
+        let msgDiv = document.getElementById("formMessage");
+
+        if (fullname === "" || email === "") {
+            msgDiv.innerHTML = "<span class='error-msg'>نام و ایمیل الزامی است</span>";
+            return;
+        }
+        if (email.indexOf("@") === -1) {
+            msgDiv.innerHTML = "<span class='error-msg'>ایمیل باید شامل @ باشد</span>";
+            return;
+        }
+
+        let users = localStorage.getItem("siteUsers");
+        users = users ? JSON.parse(users) : [];
+for (let i = 0; i < users.length; i++) {
+            if (users[i].email === email) {
+                msgDiv.innerHTML = "<span class='error-msg'>این ایمیل قبلاً ثبت شده است</span>";
+                return;
+            }
+        }
+
+        users.push({
+            fullname: fullname,
+            email: email,
+            message: message,
+            date: new Date().toLocaleString()
+        });
+        localStorage.setItem("siteUsers", JSON.stringify(users));
+
+        msgDiv.innerHTML = "<span class='success-msg'>تبریک " + fullname + "! ثبت‌نام شما انجام شد.</span>";
+        document.getElementById("registerForm").reset();
+        showUsers();
+    };
+
+    showUsers();
+</script>
+</body>
+</html>
+`
